@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Helpdesk &amp; Onboarding Automator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <main id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">IT Helpdesk &amp; Onboarding</h1>
+        <p class="text-sm text-slate-500 mt-1">Sign in to manage tickets, SLA queues, and onboarding.</p>
+      </div>
+      <div id="login-error" class="hidden rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2"></div>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <input id="login-email" type="email" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="you@company.local" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <input id="login-password" type="password" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2.5 transition">Sign In</button>
+      </form>
+      <div class="pt-3 border-t border-slate-200">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400 mb-2">Quick-Fill Demo Accounts</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-demo-email="admin@company.local" data-demo-pass="Admin123!" class="demo-btn rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-medium py-2 px-2 text-slate-700">Admin</button>
+          <button type="button" data-demo-email="agent@company.local" data-demo-pass="Agent123!" class="demo-btn rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-medium py-2 px-2 text-slate-700">IT Agent</button>
+          <button type="button" data-demo-email="employee@company.local" data-demo-pass="Employee123!" class="demo-btn rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-medium py-2 px-2 text-slate-700">Employee</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-slate-900">IT Helpdesk &amp; Onboarding</span>
+          <span id="user-badge" class="inline-flex items-center rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 text-xs font-medium"></span>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span id="user-meta" class="text-slate-600"></span>
+          <button id="logout-btn" type="button" class="rounded-lg border border-slate-300 hover:bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 flex gap-2 overflow-x-auto">
+        <button type="button" data-tab="my-tickets" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600">My Tickets</button>
+        <button type="button" data-tab="all-tickets" class="tab-btn hidden px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900">All Tickets Queue</button>
+        <button type="button" data-tab="onboarding" class="tab-btn hidden px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900">New Hire Onboarding</button>
+        <button type="button" data-tab="audit-logs" class="tab-btn hidden px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900">Audit Logs</button>
+      </div>
+    </nav>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+      <div id="global-banner" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+
+      <section id="panel-my-tickets" class="tab-panel space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-slate-900">My Tickets</h2>
+          <button id="open-ticket-modal-btn" type="button" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2">+ New Ticket</button>
+        </div>
+        <div id="my-tickets-list" class="space-y-3"></div>
+      </section>
+
+      <section id="panel-all-tickets" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-semibold text-slate-900">All Tickets Queue</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-status" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+              <option value="">All Statuses</option>
+              <option value="open">open</option>
+              <option value="in_progress">in_progress</option>
+              <option value="resolved">resolved</option>
+              <option value="closed">closed</option>
+            </select>
+            <select id="filter-priority" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+              <option value="">All Priorities</option>
+              <option value="critical">critical</option>
+              <option value="high">high</option>
+              <option value="medium">medium</option>
+              <option value="low">low</option>
+            </select>
+            <select id="filter-breached" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+              <option value="">All SLA States</option>
+              <option value="true">Breached Only</option>
+              <option value="false">Within SLA</option>
+            </select>
+            <button id="refresh-queue-btn" type="button" class="rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-3 py-1.5 text-sm font-medium">Refresh</button>
+          </div>
+        </div>
+        <div id="all-tickets-list" class="space-y-3"></div>
+      </section>
+
+      <section id="panel-onboarding" class="tab-panel hidden space-y-5">
+        <h2 class="text-lg font-semibold text-slate-900">New Hire Onboarding</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+          <form id="onboarding-form" class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">First Name</label>
+                <input id="onboard-first" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Alice" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Last Name</label>
+                <input id="onboard-last" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Smith" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Department</label>
+                <input id="onboard-dept" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Engineering" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Role</label>
+                <select id="onboard-role" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                  <option value="employee">employee</option>
+                  <option value="it_agent">it_agent</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2">Provision New Hire</button>
+          </form>
+          <div id="onboarding-result" class="hidden bg-white rounded-xl border border-emerald-200 p-5 space-y-3"></div>
+        </div>
+      </section>
+
+      <section id="panel-audit-logs" class="tab-panel hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-slate-900">Audit Logs</h2>
+          <div class="flex items-center gap-2 text-sm">
+            <button id="audit-prev-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 disabled:opacity-40">Previous</button>
+            <span id="audit-page-info" class="text-slate-600"></span>
+            <button id="audit-next-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 disabled:opacity-40">Next</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="px-4 py-2.5 font-medium">Timestamp</th>
+                <th class="px-4 py-2.5 font-medium">Action</th>
+                <th class="px-4 py-2.5 font-medium">Actor</th>
+                <th class="px-4 py-2.5 font-medium">Target</th>
+                <th class="px-4 py-2.5 font-medium">Metadata</th>
+              </tr>
+            </thead>
+            <tbody id="audit-logs-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="ticket-modal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-slate-900">Create Support Ticket</h3>
+        <button id="close-ticket-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+      <form id="ticket-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Title</label>
+          <input id="ticket-title" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Laptop VPN drops every 10 minutes" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+          <textarea id="ticket-desc" rows="3" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Describe the issue..."></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+            <select id="ticket-category" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+              <option value="hardware">hardware</option>
+              <option value="access">access</option>
+              <option value="software">software</option>
+              <option value="network">network</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Priority</label>
+            <select id="ticket-priority" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+              <option value="low">low</option>
+              <option value="medium" selected>medium</option>
+              <option value="high">high</option>
+              <option value="critical">critical</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancel-ticket-modal-btn" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">Cancel</button>
+          <button type="submit" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-sm font-medium">Submit Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
